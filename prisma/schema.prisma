@@ -47,12 +47,26 @@ model SprintEnrollment {
   refundedAt         DateTime?
   notes              String?
 
+  /// Attribution, captured when the order is created: from the buyer's browser
+  /// (CHECKOUT), else copied from their Cohort 2 waitlist entry (WAITLIST), or
+  /// set by an admin (ADMIN). `partner` is an affiliate slug (src/lib/partner.ts);
+  /// `referredBy` is a waitlister's share code.
+  partner           String?
+  utmSource         String?
+  utmMedium         String?
+  utmCampaign       String?
+  referrer          String?
+  landingPath       String?
+  referredBy        String?
+  attributionSource String?
+
   sprint Sprint @relation(fields: [sprintId], references: [id])
 
   @@index([userId])
   @@index([sprintId])
   @@index([status])
   @@index([razorpayOrderId])
+  @@index([partner])
 }
 
 model BootcampEnrollment {
@@ -108,10 +122,14 @@ model WaitlistEntry {
   referralCode String? @unique
   referredBy   String?
 
+  /// Affiliate partner slug from a partner link (src/lib/partner.ts).
+  partner String?
+
   @@unique([cohort, email])
   @@index([cohort])
   @@index([cohort, tier])
   @@index([referredBy])
+  @@index([partner])
 }
 
 /// A learner's own testimonial. Identity fields are copied from the Google or

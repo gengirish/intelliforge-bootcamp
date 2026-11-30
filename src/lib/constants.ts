@@ -506,8 +506,10 @@ export const COHORT_2 = {
  * to these values so the admin source counts stay comparable:
  *   ?utm_source=<source>&utm_medium=<post|dm|group|email|pdf|referral>&utm_campaign=cohort2
  * Waitlisters' own share links add ref=<their code> and utm_medium=referral.
+ * Affiliate partners' links (partnerLink() in src/lib/partner.ts) use
+ * utm_source=partner&utm_medium=affiliate and add partner=<slug>.
  */
-export const UTM_SOURCES = ["linkedin", "whatsapp", "newsletter", "ifres"] as const;
+export const UTM_SOURCES = ["linkedin", "whatsapp", "newsletter", "ifres", "partner"] as const;
 
 /**
  * "Share your spot" copy shown after someone joins the waitlist. The text is

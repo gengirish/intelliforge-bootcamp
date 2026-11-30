@@ -105,6 +105,15 @@ Both degrade gracefully when unset.
 - **Employer payers** are B2B leads. They're tagged `[Employer]` in the admin email, and both the success screen and the welcome email link `/sponsor`, a one-pager built only from constants. `/admin/waitlist` filters on them.
 - **Social proof** on `/waitlist` is the same approved testimonials as the homepage. The section stays hidden until one is approved.
 
+### Affiliate partners
+
+Partners are identified only by a slug in their link, `?partner=<slug>`, built by `partnerLink()` in [src/lib/partner.ts](src/lib/partner.ts). There is no partner table, so adding a partner needs no deploy. The repo is public, so keep personal names out of slugs and out of source.
+
+- **Capture.** The global `LeadAttribution` component stores the slug in the visitor's browser. A partner's credit survives other campaigns for `PARTNER_ATTRIBUTION_DAYS` (60), and only another partner link replaces it. The waitlist stores `partner` on first signup.
+- **Credit.** `POST /sprint/enroll` writes attribution onto the `SprintEnrollment` row when the order is created. It uses the buyer's browser first (`CHECKOUT`), then their Cohort 2 waitlist entry (`WAITLIST`), so a waitlister referred by a partner keeps that credit on another device. Admins can set or clear credit with `POST /api/admin/sprint-attribution`, with `partner` on `mark-sprint-paid`, or with `--partner=` on `scripts/mark-sprint-manual-paid.ts` (`ADMIN`). Each change is appended to `notes`.
+- **Report.** `/admin/partners` shows signups, paid enrolments and revenue per partner, excludes refunds, and has a CSV export and a link builder. Commission is worked out and paid by hand.
+- Deploying this needs `npm run db:deploy`.
+
 Checkout is closed by `SPRINT_ENROLLMENT_OPEN` in `src/lib/constants.ts`. While false it strips `/sprint` of its price, seats and buy buttons, points every sprint CTA at the waitlist, and makes `POST /sprint/enroll` return 409; orders already open still confirm. Before turning it on: run the seed against production and point `SPRINT_COHORT_WHATSAPP` at the Cohort 2 group.
 
 ### Learner testimonials

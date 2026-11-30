@@ -7,6 +7,7 @@ import { useUser } from "@clerk/nextjs";
 import { Button } from "@/components/ui/button";
 import type { RazorpayPaymentResponse } from "@/types/razorpay";
 import { cn } from "@/lib/utils";
+import { attributionFromPage, readAttribution } from "@/lib/attribution";
 
 interface SprintCheckoutButtonProps {
   sprintSlug?: string;
@@ -37,7 +38,10 @@ export function SprintCheckoutButtonClerk({
       const res = await fetch("/sprint/enroll", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sprintSlug }),
+        body: JSON.stringify({
+          sprintSlug,
+          attribution: readAttribution() ?? attributionFromPage(),
+        }),
       });
       const json = await res.json();
       if (!json.success) {

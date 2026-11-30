@@ -6,9 +6,31 @@ import { prisma } from "@/lib/prisma";
 import type { ApiResponse } from "@/lib/api-response";
 import { COHORT_2, SPRINT_CONFIG } from "@/lib/constants";
 import { getSprintSeatCounts } from "@/lib/sprint-seats";
+import {
+  resolveEnrollmentAttribution,
+  type WaitlistAttribution,
+} from "@/lib/enrollment-attribution";
+import { normalizePartnerSlug } from "@/lib/partner";
+import { REFERRAL_CODE_PATTERN } from "@/lib/waitlist-referral";
+
+const attr = z.string().trim().max(200).optional().catch(undefined);
 
 const schema = z.object({
   sprintSlug: z.string().default(SPRINT_CONFIG.slug),
+  /** Best-effort, like the waitlist: a malformed value is dropped, never a 400. */
+  attribution: z
+    .object({
+      utmSource: attr,
+      utmMedium: attr,
+      utmCampaign: attr,
+      referrer: attr,
+      landingPath: attr,
+      ref: attr,
+      partner: attr,
+      partnerAt: attr,
+    })
+    .optional()
+    .catch(undefined),
 });
 
 function getRazorpay() {
@@ -98,24 +120,69 @@ export async function POST(req: Request) {
     );
   }
 
+  const email = user?.emailAddresses[0]?.emailAddress ?? "";
+  const sent = parsed.data.attribution ?? {};
+  // partnerAt is never stored; the server decides credit, not the browser's clock.
+  const checkoutAttribution = {
+    partner: normalizePartnerSlug(sent.partner),
+    utmSource: sent.utmSource || undefined,
+    utmMedium: sent.utmMedium || undefined,
+    utmCampaign: sent.utmCampaign || undefined,
+    referrer: sent.referrer || undefined,
+    landingPath: sent.landingPath || undefined,
+    referredBy:
+      sent.ref && REFERRAL_CODE_PATTERN.test(sent.ref) ? sent.ref : undefined,
+  };
+
+  // Partner credit follows the buyer across devices through their waitlist
+  // entry. The lookup must never block an order.
+  let waitlist: WaitlistAttribution | null = null;
+  if (email) {
+    try {
+      waitlist = await prisma.waitlistEntry.findUnique({
+        where: {
+          cohort_email: { cohort: COHORT_2.slug, email: email.toLowerCase() },
+        },
+        select: {
+          partner: true,
+          utmSource: true,
+          utmMedium: true,
+          utmCampaign: true,
+          referrer: true,
+          landingPath: true,
+          referredBy: true,
+        },
+      });
+    } catch (err) {
+      console.error("[Sprint enroll] Waitlist attribution lookup failed:", err);
+    }
+  }
+  const attribution = resolveEnrollmentAttribution(checkoutAttribution, waitlist);
+
   try {
     const order = await rzp.orders.create({
       amount: sprint.priceInPaise,
       currency: "INR",
       receipt: createSprintReceipt(),
-      notes: { sprintId: sprint.id, userId, sprintSlug },
+      notes: {
+        sprintId: sprint.id,
+        userId,
+        sprintSlug,
+        ...(attribution.partner ? { partner: attribution.partner } : {}),
+      },
     });
 
     await prisma.sprintEnrollment.create({
       data: {
         sprintId: sprint.id,
         userId,
-        email: user?.emailAddresses[0]?.emailAddress ?? "",
+        email,
         name: `${user?.firstName ?? ""} ${user?.lastName ?? ""}`.trim(),
         phone: user?.phoneNumbers[0]?.phoneNumber ?? null,
         razorpayOrderId: order.id,
         amountInPaise: sprint.priceInPaise,
         status: "PENDING",
+        ...attribution,
       },
     });
 
