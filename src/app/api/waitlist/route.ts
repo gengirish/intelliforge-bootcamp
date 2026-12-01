@@ -7,6 +7,7 @@ import {
   sendWaitlistNotification,
 } from "@/lib/email";
 import { scoreLead } from "@/lib/lead-score";
+import { normalizePartnerSlug } from "@/lib/partner";
 import { prisma } from "@/lib/prisma";
 import {
   REFERRAL_CODE_PATTERN,
@@ -44,6 +45,8 @@ const schema = z.object({
       referrer: attr,
       landingPath: attr,
       ref: attr,
+      partner: attr,
+      partnerAt: attr,
     })
     .optional()
     .catch(undefined),
@@ -66,7 +69,10 @@ export async function POST(req: Request) {
   }
 
   const { name, email, role, experience, payer, website } = parsed.data;
-  const { ref, ...attribution } = parsed.data.attribution ?? {};
+  // partnerAt only drives the browser's attribution window; it is not a column.
+  const { ref, partner, ...attribution } = parsed.data.attribution ?? {};
+  delete attribution.partnerAt;
+  const partnerSlug = normalizePartnerSlug(partner);
   const phone = parsed.data.phone || undefined;
 
   if (website) {
@@ -110,6 +116,7 @@ export async function POST(req: Request) {
         phone,
         ...qualification,
         ...attribution,
+        partner: partnerSlug,
         referralCode: newReferralCode(),
         referredBy: referrer?.referralCode ?? undefined,
       },
@@ -149,7 +156,9 @@ export async function POST(req: Request) {
       phone,
       tier: lead?.tier,
       score: lead?.score,
-      source: attribution.utmSource ?? attribution.referrer,
+      source: partnerSlug
+        ? `partner:${partnerSlug}`
+        : (attribution.utmSource ?? attribution.referrer),
       employerPays,
       referredByName: referrer?.name,
     }),
