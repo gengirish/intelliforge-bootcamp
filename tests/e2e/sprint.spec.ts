@@ -21,7 +21,7 @@ test.describe("Sprint Landing Page", () => {
 
   test("loads with correct title and hero", async ({ page }) => {
     await expect(page).toHaveTitle(/2-Week AI Sprint/);
-    await expect(page.getByText("Interview in 3 weeks?")).toBeVisible();
+    await expect(page.getByText("Be the one on your team who has shipped AI.")).toBeVisible();
     await expect(
       page.getByText("Ship two live AI products in 14 days.")
     ).toBeVisible();
@@ -307,9 +307,9 @@ test.describe("Sprint — Mobile", () => {
 
   test("landing page is usable on mobile", async ({ page }) => {
     await page.goto("/sprint");
-    // "Your Team Shipped an AI Demo." is the og:title only — it is never in the
+    // The old og:title is metadata only — it is never in the
     // body, so assert the copy the hero actually renders.
-    await expect(page.getByText("Interview in 3 weeks?")).toBeVisible();
+    await expect(page.getByText("Be the one on your team who has shipped AI.")).toBeVisible();
     await expect(
       page.getByText("Ship two live AI products in 14 days.")
     ).toBeVisible();

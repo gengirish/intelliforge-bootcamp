@@ -9,6 +9,7 @@ import {
 import { scoreLead } from "@/lib/lead-score";
 import { normalizePartnerSlug } from "@/lib/partner";
 import { prisma } from "@/lib/prisma";
+import { unsubscribeUrl } from "@/lib/unsubscribe";
 import {
   REFERRAL_CODE_PATTERN,
   newReferralCode,
@@ -121,8 +122,9 @@ export async function POST(req: Request) {
         referredBy: referrer?.referralCode ?? undefined,
       },
       // A returning visitor refreshes their answers but keeps the attribution
-      // of their first signup.
-      update: { name, phone, ...qualification, consentedAt: new Date() },
+      // of their first signup. Joining again is fresh consent, so it also
+      // undoes an earlier unsubscribe.
+      update: { name, phone, ...qualification, consentedAt: new Date(), unsubscribedAt: null },
       select: { id: true, referralCode: true },
     });
 
@@ -174,6 +176,7 @@ export async function POST(req: Request) {
       tier: TIERED_WELCOME_EMAILS ? lead?.tier : undefined,
       shareUrl: waitlistShareUrl(entry.referralCode),
       sponsorUrl: employerPays ? `${SITE_CONFIG.url}${COHORT_2.sponsorHref}` : undefined,
+      unsubscribeUrl: unsubscribeUrl(entry.id) ?? undefined,
     }),
   ]);
   if (admin.status === "rejected") {

@@ -60,6 +60,9 @@ model SprintEnrollment {
   referredBy        String?
   attributionSource String?
 
+  /// When the one abandoned-checkout reminder went out (src/lib/checkout-reminders.ts).
+  reminderSentAt DateTime?
+
   sprint Sprint @relation(fields: [sprintId], references: [id])
 
   @@index([userId])
@@ -124,6 +127,11 @@ model WaitlistEntry {
 
   /// Affiliate partner slug from a partner link (src/lib/partner.ts).
   partner String?
+
+  /// Set from the /unsubscribe link. Bulk sends (launch email) skip these entries.
+  unsubscribedAt    DateTime?
+  /// When scripts/send-launch-email.ts emailed this entry, so a re-run skips it.
+  launchEmailSentAt DateTime?
 
   @@unique([cohort, email])
   @@index([cohort])

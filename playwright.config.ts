@@ -55,6 +55,8 @@ export default defineConfig({
       NEXT_PUBLIC_E2E_BYPASS: "1",
       RAZORPAY_WEBHOOK_SECRET:
         localEnv.RAZORPAY_WEBHOOK_SECRET || "e2e_webhook_secret",
+      UNSUBSCRIBE_SECRET:
+        localEnv.UNSUBSCRIBE_SECRET || "e2e_unsubscribe_secret",
     },
   },
   projects: [{ name: "chromium", use: { browserName: "chromium" } }],

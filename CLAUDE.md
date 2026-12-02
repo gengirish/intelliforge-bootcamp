@@ -23,7 +23,7 @@ Env vars live in `.env.local` (not `.env`) — every `db:*` script and the Playw
 
 Deployed on **Vercel** at `https://upskill.intelliforge.tech`, from the project named **`learning-bootcamp`** (not `intelliforge-bootcamp`). There is no `vercel.json`/`.vercel` in the repo — the project is linked on Vercel's side, so deploy config and env vars change in the dashboard, not here. Pushing to `master` deploys production.
 
-Tests that need a real dependency are skipped rather than failed when it is absent — `DATABASE_URL` for anything asserting the live-cohort sprint UI or the seats API, `AGENTMAIL_API_KEY` for the email round-trips. With no `.env.local` the suite is 99 passed / 11 skipped, plus 2 known failures on the sprint countdown (`SPRINT_CONFIG.session1Date` is in the past, so the live-schedule assertions no longer match); a seeded DB turns the skips into real coverage. `tests/e2e/helpers/env-local.ts` reads `.env.local` the way `playwright.config.ts` does, because test workers do not inherit the webServer env.
+Tests that need a real dependency are skipped rather than failed when it is absent — `DATABASE_URL` for anything asserting the live-cohort sprint UI or the seats API, `AGENTMAIL_API_KEY` for the email round-trips. A seeded DB turns the skips into real coverage. Note that `.env.local`'s `DATABASE_URL` is the production database, so tests that hit the DB fail whenever the schema is ahead of what's deployed there. Run the suite with `--workers=2` on this machine: under the default worker count, cold Turbopack compiles time out. If the dev server hangs on its first compile, delete `.next`. `tests/e2e/helpers/env-local.ts` reads `.env.local` the way `playwright.config.ts` does, because test workers do not inherit the webServer env.
 
 ## Architecture
 
@@ -115,6 +115,15 @@ Partners are identified only by a slug in their link, `?partner=<slug>`, built b
 - Deploying this needs `npm run db:deploy`.
 
 Checkout is closed by `SPRINT_ENROLLMENT_OPEN` in `src/lib/constants.ts`. While false it strips `/sprint` of its price, seats and buy buttons, points every sprint CTA at the waitlist, and makes `POST /sprint/enroll` return 409; orders already open still confirm. Before turning it on: run the seed against production and point `SPRINT_COHORT_WHATSAPP` at the Cohort 2 group.
+
+### Launch tooling
+
+- **Preflight.** `scripts/launch-preflight.ts` is a read-only check of everything opening checkout depends on: env vars and live keys, applied migrations, Sprint rows against `COHORT_2_SPRINTS`, Razorpay/AgentMail/hub reachability, and whether the live site is taking orders. Run it against a pulled production env file (`vercel env pull .env.production.local --environment=production`), not `.env.local`. An anonymous `POST /sprint/enroll` returning 409 means closed and 401 means open; both scripts use that to read the live state.
+- **Waitlist early access.** Once enrolment opens, `POST /sprint/enroll` returns 403 until `COHORT_2.earlyAccessEndsIso` unless one of the buyer's verified Clerk emails has a Cohort 2 `WaitlistEntry`. Set it to `null` to open to everyone at once. `src/lib/early-access.ts` holds the logic, and `EarlyAccessBanner` (mounted in the sprint layout) shows the window on `/sprint` and `/sprint/all`. Joining the waitlist during the window grants access straight away; that's intended.
+- **Launch email.** `scripts/send-launch-email.ts` defaults to a dry run; `--test <addr>` sends one copy and `--send` sends to everyone. It skips `unsubscribedAt` and `launchEmailSentAt` entries, so a re-run is safe, and it refuses to send while the live site is still closed.
+- **Unsubscribe.** Waitlist email footers carry `/unsubscribe?e=<id>&t=<hmac>` (`src/lib/unsubscribe.ts`, signed with `UNSUBSCRIBE_SECRET`, else `ADMIN_SECRET`; changing it breaks sent links). Opening the link changes nothing; only the button's POST sets `unsubscribedAt`. Rejoining the waitlist clears it.
+- **Abandoned checkout.** `GET|POST /api/admin/checkout-reminders` (`CRON_SECRET` or `ADMIN_SECRET`, `?dryRun=1`) sends one reminder per buyer per sprint for orders PENDING 1–48 h, only while enrolment is open, and only after Razorpay confirms the order has no captured or authorised payment. It needs something to call it hourly.
+- Deploying this needs `npm run db:deploy` **before** the code goes out: Prisma's `create` returns every column, so new code on an old schema breaks order creation.
 
 ### Learner testimonials
 
