@@ -7,11 +7,11 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "2-Week AI Sprint — Ship Live in 14 Days · IntelliForge AI",
   description:
-    "Your team shipped an AI demo. You didn't. Fix that in 14 days — Claude chatbot + RAG system deployed to Vercel. ₹4,999 · Sprint 1 of 6, Cohort 2.",
+    "Be the engineer on your team who has shipped an LLM feature. Two live AI products in 14 days — a Claude chatbot and a RAG system, deployed to production. ₹4,999 · Sprint 1 of 6, Cohort 2.",
   openGraph: {
-    title: "Your Team Shipped an AI Demo. You Didn't.",
+    title: "Ship AI in the Job You Already Have",
     description:
-      "Two live AI products in 14 days. Not courses — deployed code you can show in your next interview.",
+      "Two live AI products in 14 days. Live Zoom on weekends, built for working engineers. Deployed code you can show your team and your manager.",
     images: ["/og-sprint.png"],
   },
 };

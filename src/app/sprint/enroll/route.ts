@@ -12,6 +12,7 @@ import {
 } from "@/lib/enrollment-attribution";
 import { normalizePartnerSlug } from "@/lib/partner";
 import { REFERRAL_CODE_PATTERN } from "@/lib/waitlist-referral";
+import { earlyAccessDeniedMessage, isWaitlistEarlyAccess } from "@/lib/early-access";
 
 const attr = z.string().trim().max(200).optional().catch(undefined);
 
@@ -121,6 +122,11 @@ export async function POST(req: Request) {
   }
 
   const email = user?.emailAddresses[0]?.emailAddress ?? "";
+  // Every verified address on the account, so a waitlister who signs in with a
+  // second email still matches their entry.
+  const verifiedEmails = (user?.emailAddresses ?? [])
+    .filter((a) => a.verification?.status === "verified")
+    .map((a) => a.emailAddress.toLowerCase());
   const sent = parsed.data.attribution ?? {};
   // partnerAt is never stored; the server decides credit, not the browser's clock.
   const checkoutAttribution = {
@@ -134,15 +140,20 @@ export async function POST(req: Request) {
       sent.ref && REFERRAL_CODE_PATTERN.test(sent.ref) ? sent.ref : undefined,
   };
 
+  const lookupEmails = Array.from(
+    new Set([email.toLowerCase(), ...verifiedEmails].filter(Boolean))
+  );
+  const earlyAccess = isWaitlistEarlyAccess();
+
   // Partner credit follows the buyer across devices through their waitlist
-  // entry. The lookup must never block an order.
+  // entry. Outside early access the lookup must never block an order.
   let waitlist: WaitlistAttribution | null = null;
-  if (email) {
+  let waitlistLookupFailed = false;
+  if (lookupEmails.length > 0) {
     try {
-      waitlist = await prisma.waitlistEntry.findUnique({
-        where: {
-          cohort_email: { cohort: COHORT_2.slug, email: email.toLowerCase() },
-        },
+      waitlist = await prisma.waitlistEntry.findFirst({
+        where: { cohort: COHORT_2.slug, email: { in: lookupEmails } },
+        orderBy: { createdAt: "asc" },
         select: {
           partner: true,
           utmSource: true,
@@ -154,9 +165,21 @@ export async function POST(req: Request) {
         },
       });
     } catch (err) {
+      waitlistLookupFailed = true;
       console.error("[Sprint enroll] Waitlist attribution lookup failed:", err);
     }
   }
+
+  // Waitlist early access: until COHORT_2.earlyAccessEndsIso only waitlisters
+  // can buy. A failed lookup lets the order through rather than turning a
+  // waitlister away on a database blip.
+  if (earlyAccess && !waitlist && !waitlistLookupFailed) {
+    return NextResponse.json<ApiResponse<null>>(
+      { success: false, error: earlyAccessDeniedMessage() },
+      { status: 403 }
+    );
+  }
+
   const attribution = resolveEnrollmentAttribution(checkoutAttribution, waitlist);
 
   try {

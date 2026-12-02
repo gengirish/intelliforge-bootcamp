@@ -1,8 +1,8 @@
 export const SITE_CONFIG = {
   name: "IntelliForge AI Bootcamp",
-  tagline: "Ship proof before your interview.",
+  tagline: "Ship AI in the job you already have.",
   description:
-    "Interview in weeks, not months? Ship two live AI products in 14 days and earn a recruiter-checkable credential — founder-taught by Girish. Based in Hyderabad, India.",
+    "Live, build-first AI sprints for working engineers. Ship two live AI products in 14 days and earn a verifiable credential — founder-taught by Girish. Based in Hyderabad, India.",
   url: "https://upskill.intelliforge.tech",
   mainSite: "https://www.intelliforge.tech",
   lms: "https://learning.intelliforge.tech",
@@ -458,11 +458,19 @@ export const COHORT_2 = {
   firstClassShort: "9 Jan 2027",
   /** 7:30 AM IST on the first class. */
   firstClassIso: "2027-01-09T02:00:00.000Z",
+  /**
+   * Waitlist early access: once enrolment opens, only buyers whose email is on
+   * the waitlist can check out until this time (9 AM IST, Sun 6 Dec). null
+   * opens checkout to everyone the moment SPRINT_ENROLLMENT_OPEN is turned on.
+   */
+  earlyAccessEndsIso: "2026-12-06T03:30:00.000Z" as string | null,
   format:
     "Six 2-week sprints over 12 weeks, live on Zoom every Saturday and Sunday, 7:30–10 AM IST.",
   /** Free self-paced setup course waitlisters are pointed at while they wait. */
   prepCourse: {
-    name: "Fresher Track Pre-Requisite Guide",
+    // The LMS course is titled for freshers; working engineers are the audience
+    // here, so it is presented as the setup guide it is.
+    name: "Pre-Requisite Setup Guide",
     url: `${SITE_CONFIG.lms}/courses/fresher-prerequisite-setup`,
   },
   /** Direct chat with the founder. Never a class group: those are for paid learners only. */
@@ -624,7 +632,7 @@ export function findCohort2Sprint(slug: string | null | undefined) {
 export const CTA_MICRO_TRUST = {
   freeDemo: "Live demo · No signup · See the curriculum before you pay",
   sprint: SPRINT_ENROLLMENT_OPEN
-    ? "Two live deploy URLs in 14 days · Razorpay checkout · Built for interview deadlines"
+    ? "Two live deploy URLs in 14 days · Razorpay checkout · Built for working engineers"
     : `Enrolment opens ${COHORT_2.launchWeekendShort} · First class ${COHORT_2.firstClassShort} · Free to join`,
   freeClass: "No payment · No commitment · Real curriculum preview",
 } as const;
@@ -648,7 +656,7 @@ export const SPRINT_CONFIG = {
     ? "Ship in 14 Days — ₹4,999"
     : "Join the waitlist",
   urgencyLine:
-    "Built for interviews, client pitches, and performance reviews with a deadline — not 'someday' learners.",
+    "Built for engineers with a pitch, client demo or review on the calendar — not 'someday' learners.",
   liveScheduleSummary:
     "Live on Zoom every Saturday & Sunday — 7:30–10 AM IST",
 };
@@ -686,7 +694,7 @@ export const FUNNEL_STEPS = [
       ? "Join the 2-Week Sprint"
       : SPRINT_CONFIG.ctaLabel,
     description: SPRINT_CONFIG.enrollmentOpen
-      ? "₹4,999 · two live URLs before your interview"
+      ? "₹4,999 · two live AI products in 14 days"
       : `Enrolment opens ${COHORT_2.launchWeekendShort}`,
     href: SPRINT_CONFIG.ctaHref,
     external: false,

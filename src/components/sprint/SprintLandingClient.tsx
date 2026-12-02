@@ -63,41 +63,41 @@ const OUTCOMES = [
   {
     icon: Rocket,
     title: "Deployed AI Product",
-    description: "Not a notebook — a live URL you can share on LinkedIn.",
+    description: "Not a notebook — a live URL you can show your team and your manager.",
   },
 ];
 
 const PAIN_SIGNALS = [
   {
     icon: Briefcase,
-    text: "Recruiter or hiring manager asked for shipped AI work — your GitHub has tutorials, not live deploys.",
+    text: "Your team is talking about LLM features, and you are the one who has only read about them, not shipped one.",
   },
   {
     icon: Clock,
-    text: "Interview loop starts in 2–4 weeks and you're still planning to 'build something soon.'",
+    text: "Your manager expects AI in the roadmap, and you're still planning to 'build something soon.'",
   },
   {
     icon: AlertTriangle,
-    text: "Layoff, role change, or performance review — you need proof you ship, not another course certificate.",
+    text: "Review cycle or role change coming up — you need proof you ship AI, not another course certificate.",
   },
   {
     icon: Target,
-    text: "Client or internal demo is on the calendar — you have slides, not a URL you can send today.",
+    text: "A client or internal demo is on the calendar — you have slides, not a URL you can send today.",
   },
 ];
 
 const BEFORE_AFTER = {
   before: [
-    "Completed courses — no live URL to send in an application",
-    "Can explain RAG in theory — can't demo it in an interview",
-    "LinkedIn says \"AI enthusiast\" — recruiter can't click to verify",
-    "Interview in weeks — portfolio still 'in progress'",
+    "Completed courses — no live URL to show your team",
+    "Can explain RAG in theory — can't demo it in a sprint review",
+    "Years of engineering experience — no LLM feature of your own in production",
+    "AI pitch to your manager still 'in progress'",
   ],
   after: [
     "Live Claude chatbot on Vercel — share the URL in Week 1",
     "Production RAG system with real documents — demo in Week 2",
-    "Two deploy links for interviews, client pitches, and reviews",
-    "Proof you ship — recruiters click, not just read claims",
+    "Two deploy links for internal pitches, client work, and performance reviews",
+    "Proof you ship — your team can click, not just read claims",
   ],
 };
 
@@ -201,21 +201,21 @@ export function SprintLandingClient({
           )}
 
           <h1 className="text-4xl md:text-6xl font-bold text-foreground mb-6 leading-tight">
-            Interview in 3 weeks?{" "}
+            Be the one on your team who has shipped AI.{" "}
             <span className="gradient-text">Ship two live AI products in 14 days.</span>
           </h1>
 
           <p className="text-xl text-muted mb-4 max-w-2xl mx-auto leading-relaxed">
-            Claude chatbot + RAG system — deployed to Vercel. URLs you paste into
-            your application, send to recruiters, or demo in the room. Not
+            Claude chatbot + RAG system — deployed to Vercel. Live URLs you can
+            demo to your team, pitch internally, or use in client work. Not
             certificates. Not slide decks.
           </p>
 
           {enrollmentOpen && (
             <>
               <p className="text-base text-amber-400/90 mb-8 max-w-xl mx-auto font-medium">
-                {COHORT_2.name} starts {startLabel}. Every week you wait, someone else
-                shows up with live deploys — and you show up with plans.
+                {COHORT_2.name} starts {startLabel}. Every week you wait, a colleague
+                shows up with a live deploy — and you show up with plans.
               </p>
 
               <div className="flex flex-wrap items-center justify-center gap-4 mb-10">
@@ -281,9 +281,9 @@ export function SprintLandingClient({
             Is This You Right Now?
           </h2>
           <p className="text-muted mb-10">
-            This sprint is for people with an interview, client pitch, or review
-            on the calendar — not people &quot;thinking about learning AI
-            someday.&quot;
+            This sprint is for working engineers who want to use AI in their
+            current job — with a pitch, client demo, or review on the calendar
+            — not people &quot;thinking about learning AI someday.&quot;
           </p>
           <ul className="grid sm:grid-cols-2 gap-4 text-left">
             {PAIN_SIGNALS.map((item) => (
@@ -302,7 +302,7 @@ export function SprintLandingClient({
       <section className="px-6 py-16">
         <div className="max-w-5xl mx-auto">
           <h2 className="text-3xl font-bold text-foreground text-center mb-10">
-            14 Days From Stuck to Shipped
+            14 Days From Slides to Shipped
           </h2>
           <div className="grid md:grid-cols-2 gap-6">
             <div className="bg-surface border border-red-500/20 rounded-xl p-8">
@@ -348,7 +348,7 @@ export function SprintLandingClient({
           </h2>
           <p className="text-muted text-center mb-12 max-w-2xl mx-auto">
             Two production AI systems — not toy demos. Real APIs, real deployment,
-            real portfolio pieces.
+            and something you can put in front of your team.
           </p>
           <div className="grid md:grid-cols-3 gap-6">
             {OUTCOMES.map((item) => (

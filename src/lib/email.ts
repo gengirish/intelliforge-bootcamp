@@ -284,6 +284,8 @@ export async function sendWaitlistConfirmation(data: {
   shareUrl?: string;
   /** Set when their employer would pay: links the sponsorship one-pager. */
   sponsorUrl?: string;
+  /** Signed one-click unsubscribe link (src/lib/unsubscribe.ts). */
+  unsubscribeUrl?: string;
 }) {
   const firstName = escapeHtml(data.name.trim().split(/\s+/)[0] || "there");
   const button = (href: string, label: string, primary: boolean) =>
@@ -351,7 +353,123 @@ ${
 
         <p style="margin-top: 28px;">See you soon,<br />Girish<br /><span style="color: #94A3B8;">IntelliForge AI</span></p>
         <hr style="border: none; border-top: 1px solid #1E293B; margin: 24px 0;" />
-        <p style="color: #94A3B8; font-size: 12px;">You're getting this because you joined the ${cohort} waitlist at ${SITE_CONFIG.url}/waitlist. Reply to this email if you'd like to be removed.</p>
+        <p style="color: #94A3B8; font-size: 12px;">You're getting this because you joined the ${cohort} waitlist at ${SITE_CONFIG.url}/waitlist. ${
+          data.unsubscribeUrl
+            ? `<a href="${escapeHtml(data.unsubscribeUrl)}" style="color: #94A3B8;">Unsubscribe</a>, or reply to be removed.`
+            : "Reply to this email if you'd like to be removed."
+        }</p>
+      </div>
+    `,
+  });
+}
+
+const EMAIL_SHELL_OPEN =
+  '<div style="font-family: system-ui, sans-serif; max-width: 600px; margin: 0 auto; background: #0A0F1C; color: #E2E8F0; padding: 32px; border-radius: 12px; line-height: 1.6;">';
+
+function ctaButton(href: string, label: string) {
+  return `<a href="${escapeHtml(href)}" style="display: inline-block; background: #7C3AED; color: #FFFFFF; padding: 14px 24px; border-radius: 8px; font-weight: 600; text-decoration: none;">${escapeHtml(label)}</a>`;
+}
+
+/**
+ * "Enrolment is open" to one waitlister. Sent in bulk by
+ * scripts/send-launch-email.ts, which skips unsubscribed and already-sent entries.
+ */
+export async function sendCohortLaunchEmail(data: {
+  name: string;
+  email: string;
+  cohortName: string;
+  /** Where the button goes: /sprint, tagged for attribution. */
+  enrolUrl: string;
+  sprintNumber: number;
+  sprintTitle: string;
+  sprintShips: string;
+  firstClass: string;
+  schedule: string;
+  priceDisplay: string;
+  seatsTotal: number;
+  /** Set while checkout is limited to waitlisters, e.g. "9:00 am IST, Sunday 6 December". */
+  earlyAccessUntil?: string;
+  unsubscribeUrl?: string;
+}) {
+  const firstName = escapeHtml(data.name.trim().split(/\s+/)[0] || "there");
+  const cohort = escapeHtml(data.cohortName);
+  const email = escapeHtml(data.email);
+
+  const subject = data.earlyAccessUntil
+    ? `${data.cohortName} is open, and the waitlist goes first`
+    : `${data.cohortName} enrolment is open`;
+
+  const opening = data.earlyAccessUntil
+    ? `<p>Enrolment for ${cohort} is open, and because you're on the waitlist you get first pick. <strong>Until ${escapeHtml(data.earlyAccessUntil)}, only waitlisters can enrol.</strong> After that, the seats open to everyone.</p>`
+    : `<p>Enrolment for ${cohort} is open, and you're hearing it first.</p>`;
+
+  const signInNote = data.earlyAccessUntil
+    ? `<p style="font-size: 14px; color: #94A3B8;">At checkout, sign in with <strong style="color: #E2E8F0;">${email}</strong>. That's the address on the waitlist, and it's how early access recognises you.</p>`
+    : "";
+
+  return agentMailSend({
+    to: data.email,
+    subject,
+    reply_to: INBOX_ID,
+    html: `
+      ${EMAIL_SHELL_OPEN}
+        <h2 style="color: #7C3AED; margin-top: 0;">${cohort} is open</h2>
+        <p>Hi ${firstName},</p>
+        ${opening}
+        <h3 style="color: #E2E8F0; margin-bottom: 4px;">Sprint ${data.sprintNumber} of 6: ${escapeHtml(data.sprintTitle)}</h3>
+        <p style="margin-top: 0;">${escapeHtml(data.sprintShips)}</p>
+        <ul style="padding-left: 20px;">
+          <li>First class: <strong>${escapeHtml(data.firstClass)}</strong></li>
+          <li>${escapeHtml(data.schedule)}</li>
+          <li><strong>${escapeHtml(data.priceDisplay)}</strong> per sprint. You pay one sprint at a time, and each is refundable until its first class.</li>
+          <li>${data.seatsTotal} seats per sprint.</li>
+        </ul>
+        <p style="margin: 28px 0;">${ctaButton(data.enrolUrl, `Enrol in Sprint ${data.sprintNumber}`)}</p>
+        ${signInNote}
+        <p>Questions before you decide? Reply to this email. I read every one.</p>
+        <p style="margin-top: 28px;">Girish<br /><span style="color: #94A3B8;">IntelliForge AI</span></p>
+        <hr style="border: none; border-top: 1px solid #1E293B; margin: 24px 0;" />
+        <p style="color: #94A3B8; font-size: 12px;">You're getting this because you joined the ${cohort} waitlist at ${SITE_CONFIG.url}/waitlist. ${
+          data.unsubscribeUrl
+            ? `<a href="${escapeHtml(data.unsubscribeUrl)}" style="color: #94A3B8;">Unsubscribe</a>.`
+            : "Reply to this email if you'd like to be removed."
+        }</p>
+      </div>
+    `,
+  });
+}
+
+/**
+ * The one reminder to someone whose sprint checkout didn't complete. Sent by
+ * src/lib/checkout-reminders.ts only after Razorpay confirms the order has no
+ * captured or authorised payment.
+ */
+export async function sendCheckoutReminder(data: {
+  name: string;
+  email: string;
+  sprintNumber: number;
+  sprintTitle: string;
+  firstClass: string;
+  /** /sprint for the sprint on sale, else /sprint/all. */
+  resumeUrl: string;
+}) {
+  const firstName = escapeHtml(data.name.trim().split(/\s+/)[0] || "there");
+  const sprint = `Sprint ${data.sprintNumber} of 6: ${escapeHtml(data.sprintTitle)}`;
+
+  return agentMailSend({
+    to: data.email,
+    subject: `Your seat in Sprint ${data.sprintNumber} isn't confirmed yet`,
+    reply_to: INBOX_ID,
+    html: `
+      ${EMAIL_SHELL_OPEN}
+        <p>Hi ${firstName},</p>
+        <p>You started enrolling in <strong>${sprint}</strong>, but the payment didn't complete, so your seat isn't reserved yet. The first class is <strong>${escapeHtml(data.firstClass)}</strong>.</p>
+        <p style="margin: 28px 0;">${ctaButton(data.resumeUrl, "Finish enrolling")}</p>
+        <p>If the payment failed (a UPI limit, a declined card, a bank OTP that never came), reply and I'll help. You can also pay by UPI directly.</p>
+        <p>If money did leave your account, reply with the payment ID from your bank or Razorpay receipt and I'll confirm your seat by hand.</p>
+        <p style="margin-top: 28px;">Girish<br /><span style="color: #94A3B8;">IntelliForge AI</span></p>
+        <hr style="border: none; border-top: 1px solid #1E293B; margin: 24px 0;" />
+        <p style="color: #94A3B8; font-size: 12px;">You're getting this because you started checkout at ${SITE_CONFIG.url}. This is the only reminder we send.</p>
       </div>
     `,
   });
