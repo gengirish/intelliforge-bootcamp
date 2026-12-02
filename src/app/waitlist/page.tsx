@@ -12,6 +12,7 @@ const SOCIAL_PROOF_LIMIT = 3;
 
 export const metadata: Metadata = {
   title: "Join the Cohort 2 Waitlist · IntelliForge AI",
+  alternates: { canonical: "/waitlist" },
   description: `${COHORT_2.name} of the IntelliForge AI Bootcamp opens ${COHORT_2.launchWeekend}. First class ${COHORT_2.firstClass}.`,
 };
 

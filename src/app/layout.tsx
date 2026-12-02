@@ -3,6 +3,8 @@ import Script from "next/script";
 import { Geist } from "next/font/google";
 import "./globals.css";
 import { LeadAttribution } from "@/components/lead-attribution";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { founder, graph, organization, website } from "@/lib/structured-data";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -37,12 +39,19 @@ export const metadata: Metadata = {
     "India",
   ],
   authors: [{ name: "IntelliForge AI" }],
+  // Let search and AI answer engines quote full snippets and large previews.
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-snippet": -1, "max-image-preview": "large", "max-video-preview": -1 },
+  },
   openGraph: {
     title: "IntelliForge AI Bootcamp — Ship AI in the job you already have.",
     description:
       "Twelve weekends of live AI build sprints for working engineers. Founder-taught. ₹4,999 per sprint.",
     url: "https://upskill.intelliforge.tech",
     siteName: "IntelliForge AI Bootcamp",
+    locale: "en_IN",
     type: "website",
     images: [ogImage],
   },
@@ -65,6 +74,7 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} antialiased bg-background text-foreground`}
       >
+        <JsonLd data={graph(organization(), website(), founder())} />
         {children}
         <LeadAttribution />
         <Script
