@@ -9,9 +9,12 @@ import {
   SPRINT_PRICE_IN_PAISE,
 } from "@/lib/constants";
 import { prisma } from "@/lib/prisma";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { bootcampCourse, breadcrumbs, graph } from "@/lib/structured-data";
 
 export const metadata: Metadata = {
   title: "All 6 Sprints — 12-Week AI Bootcamp · IntelliForge AI",
+  alternates: { canonical: "/sprint/all" },
   description: `Six 2-week sprints at ${PRICING.perSprint.price} each, ${PRICING.fullProgramme.price} in all. ${COHORT_2.name} starts ${COHORT_2.firstClass}.`,
 };
 
@@ -34,6 +37,15 @@ export default async function AllSprintsPage() {
 
   return (
     <main className="min-h-screen bg-background px-6 py-16 text-foreground">
+      <JsonLd
+        data={graph(
+          bootcampCourse(),
+          breadcrumbs([
+            { name: "Home", path: "/" },
+            { name: "All 6 sprints", path: "/sprint/all" },
+          ])
+        )}
+      />
       <div className="mx-auto max-w-3xl">
         <Link href="/" className="text-sm text-muted hover:text-foreground">
           ← IntelliForge AI

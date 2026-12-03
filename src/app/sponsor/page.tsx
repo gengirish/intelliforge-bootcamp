@@ -11,6 +11,7 @@ import {
 
 export const metadata: Metadata = {
   title: "Employer sponsorship · IntelliForge AI Bootcamp",
+  alternates: { canonical: "/sponsor" },
   description: `A one-page summary of ${COHORT_2.name} of the IntelliForge AI Bootcamp for managers and L&D teams: what it covers, what your engineer ships, and what it costs.`,
 };
 

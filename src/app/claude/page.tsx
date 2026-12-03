@@ -11,6 +11,8 @@ import {
   EXAM,
 } from "@/lib/ccarf/blueprint";
 import { QUESTIONS } from "@/lib/ccarf/bank";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { graph, learningResource } from "@/lib/structured-data";
 
 export const metadata: Metadata = {
   title: "Claude Certified Architect Prep — Free CCAR-F Mock Exam & Study Guide",
@@ -32,6 +34,17 @@ export default function ClaudeHubPage() {
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16">
+      <JsonLd
+        data={graph(
+          learningResource({
+            path: "/claude",
+            type: "LearningResource",
+            name: `${EXAM.name} (${EXAM.abbr}) prep: free mock exam and study guide`,
+            description: `A free timed ${EXAM.abbr} mock exam, a practice bank of ${QUESTIONS.length} questions with documentation links, and the exam blueprint. ${DISCLAIMER}`,
+            about: EXAM.name,
+          })
+        )}
+      />
       <FadeIn className="max-w-2xl">
         <p className="text-sm font-medium uppercase tracking-wider text-accent">
           Claude Certified Architect

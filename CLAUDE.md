@@ -134,6 +134,13 @@ Learners submit their own testimonials at `/testimonials/submit` (Clerk-gated, `
 - **Review.** Every submission or edit lands as `PENDING` and comes off the site until re-approved. `/admin/testimonials` (same `ADMIN_SECRET` cookie as the waitlist admin) approves, rejects, features, edits transcripts, and deletes. Each row stores the `CONSENT_VERSION` the learner agreed to; bump it in [src/lib/testimonials.ts](src/lib/testimonials.ts) whenever `CONSENT_TEXT` changes.
 - Deploying the table needs `npm run db:deploy`.
 
+### SEO and AI discoverability
+
+- **Structured data.** [src/lib/structured-data.ts](src/lib/structured-data.ts) builds schema.org JSON-LD from constants, and `<JsonLd>` renders it. The root layout emits Organization, WebSite and the founder; `/` and `/sprint/all` add the bootcamp `Course` with one `CourseInstance` per sprint; `/sprint` adds Sprint 1; `/claude` adds a `LearningResource`. Offers read `PreOrder` while enrolment is closed. FAQ markup must list exactly the questions the page shows, or Google ignores it; `tests/e2e/seo.spec.ts` checks that.
+- **llms.txt.** `/llms.txt` and `/llms-full.txt` are static route handlers built by [src/lib/llms-txt.ts](src/lib/llms-txt.ts) from the same constants, for AI assistants and answer engines. The `/claude` entries carry `DISCLAIMER`.
+- **Answer-first FAQs.** `FACT_FAQ_ITEMS` in constants answers cost, dates and audience in sentences that make sense when quoted alone. They lead the home FAQ.
+- **Crawlers.** `robots.ts` names the AI crawlers explicitly and gives them the same rules as everyone else. Every public page sets `alternates.canonical`; never set it in the root layout, because children would inherit the home URL.
+
 ### Content
 
 Marketing copy, pricing, curriculum, FAQs, testimonials, and cohort dates are centralised as exported constants in [src/lib/constants.ts](src/lib/constants.ts) rather than inlined in components — copy changes belong there. Prices appear both as display strings there and as `SPRINT_PRICE_IN_PAISE`, which the seed copies to each `Sprint` row.

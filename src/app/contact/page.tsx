@@ -5,6 +5,7 @@ import { SiteFooter } from "@/components/home/site-footer";
 
 export const metadata: Metadata = {
   title: "Contact · IntelliForge AI Bootcamp",
+  alternates: { canonical: "/contact" },
   description: "Questions about the IntelliForge AI Bootcamp? Send us a message.",
 };
 

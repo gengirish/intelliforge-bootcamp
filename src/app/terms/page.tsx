@@ -4,6 +4,7 @@ import { SITE_CONFIG } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "Terms of Service — IntelliForge AI Bootcamp",
+  alternates: { canonical: "/terms" },
   description: "Terms of service, enrollment policies, and refund policy for IntelliForge AI Bootcamp.",
 };
 
