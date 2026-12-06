@@ -103,8 +103,9 @@ export default function SponsorPage() {
             once you&apos;ve seen what it produces.
           </li>
           <li>
-            Enrolment opens on {COHORT_2.launchWeekend}. Your engineer joins the waitlist now to
-            hear first.
+            {SPRINT_CONFIG.enrollmentOpen
+              ? "Enrolment is open now: your engineer can buy Sprint 1 at checkout."
+              : `Enrolment opens on ${COHORT_2.launchWeekend}. Your engineer joins the waitlist now to hear first.`}
           </li>
           <li>
             If your company needs to pay another way than online checkout, or wants to sponsor

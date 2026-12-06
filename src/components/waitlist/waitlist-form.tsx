@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Loader2 } from "lucide-react";
 import { attributionFromPage, readAttribution } from "@/lib/attribution";
-import { COHORT_2 } from "@/lib/constants";
+import { COHORT_2, SPRINT_CONFIG } from "@/lib/constants";
 import { FollowUpQuestion, NextSteps, ShareYourSpot, SponsorNote } from "./after-signup";
 
 type FormStatus = "idle" | "submitting" | "success" | "error";
@@ -105,7 +105,9 @@ export function WaitlistForm() {
             You&apos;re on the {COHORT_2.name} waitlist.
           </h2>
           <p className="mt-2 text-muted">
-            We&apos;ll email you when enrolment opens on {COHORT_2.launchWeekend}.
+            {SPRINT_CONFIG.enrollmentOpen
+              ? "We'll email you the details."
+              : `We'll email you when enrolment opens on ${COHORT_2.launchWeekend}.`}
           </p>
         </div>
 

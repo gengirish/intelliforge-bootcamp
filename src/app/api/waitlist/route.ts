@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import type { ApiResponse } from "@/lib/api-response";
-import { COHORT_2, SITE_CONFIG, TIERED_WELCOME_EMAILS } from "@/lib/constants";
+import { COHORT_2, SITE_CONFIG, SPRINT_CONFIG, TIERED_WELCOME_EMAILS } from "@/lib/constants";
 import {
   sendWaitlistConfirmation,
   sendWaitlistNotification,
@@ -169,6 +169,7 @@ export async function POST(req: Request) {
       email,
       cohortName: COHORT_2.name,
       launchWeekend: COHORT_2.launchWeekend,
+      enrollmentOpen: SPRINT_CONFIG.enrollmentOpen,
       firstClass: COHORT_2.firstClass,
       prepCourseName: COHORT_2.prepCourse.name,
       prepCourseUrl: COHORT_2.prepCourse.url,
