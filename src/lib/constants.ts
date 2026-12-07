@@ -41,7 +41,7 @@ export const LMS_FEEDBACK_URL = `${SITE_CONFIG.lms}/feedback`;
 export const WHATSAPP_GROUP_URL = `${SITE_CONFIG.url}/whatsapp`;
 
 export const SPRINT_COHORT_WHATSAPP = {
-  name: "BootCamp-UpSkill-Cohort-01",
+  name: "Upskill-Cohort-02",
 };
 
 export const SPRINT_COHORT_WHATSAPP_URL = `${SITE_CONFIG.url}/sprint/whatsapp`;
@@ -463,7 +463,7 @@ export const COHORT_2 = {
    * the waitlist can check out until this time (9 AM IST, Sun 6 Dec). null
    * opens checkout to everyone the moment SPRINT_ENROLLMENT_OPEN is turned on.
    */
-  earlyAccessEndsIso: "2026-12-06T03:30:00.000Z" as string | null,
+  earlyAccessEndsIso: null as string | null,
   format:
     "Six 2-week sprints over 12 weeks, live on Zoom every Saturday and Sunday, 7:30–10 AM IST.",
   /** Free self-paced setup course waitlisters are pointed at while they wait. */
@@ -543,7 +543,7 @@ export const TIERED_WELCOME_EMAILS = false;
  * launch weekend, once the seed has run and SPRINT_COHORT_WHATSAPP points at the
  * Cohort 2 group. While closed, every sprint CTA points at the waitlist.
  */
-const SPRINT_ENROLLMENT_OPEN: boolean = false;
+const SPRINT_ENROLLMENT_OPEN: boolean = true;
 
 /**
  * The Cohort 2 programme: six 2-week sprints, one Razorpay checkout each. A slug
@@ -628,6 +628,27 @@ export const SPRINT_PRICE_IN_PAISE = 499900;
 export function findCohort2Sprint(slug: string | null | undefined) {
   return COHORT_2_SPRINTS.find((sprint) => sprint.slug === slug);
 }
+
+/**
+ * Answer-first facts: the questions people put to search and AI assistants
+ * ("how much is…", "when does… start"). Each answer opens with the fact and
+ * repeats the programme's name so it still makes sense quoted on its own.
+ * Built from the constants above, so they never disagree with the pages.
+ */
+export const FACT_FAQ_ITEMS = [
+  {
+    question: "How much does the IntelliForge AI Bootcamp cost?",
+    answer: `${PRICING.perSprint.price} per 2-week sprint. The full 12-week IntelliForge AI Bootcamp is six sprints, ${PRICING.fullProgramme.price} in all, paid one sprint at a time with no upfront plan, so you can stop after any sprint.`,
+  },
+  {
+    question: `When does ${COHORT_2.name} of the IntelliForge AI Bootcamp start?`,
+    answer: `${SPRINT_ENROLLMENT_OPEN ? `Enrolment for ${COHORT_2.name} is open now` : `Enrolment for ${COHORT_2.name} opens ${COHORT_2.launchWeekend}`}, and the first class is ${COHORT_2.firstClass}. The six sprints run until ${new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" }).format(new Date(COHORT_2_SPRINTS[COHORT_2_SPRINTS.length - 1].endIso))}, live on Zoom every Saturday and Sunday, 7:30–10 AM IST, so you can join from anywhere.`,
+  },
+  {
+    question: "Who is the IntelliForge AI Bootcamp for?",
+    answer: `Working engineers, typically with 5–15 years of experience in software, data, cloud or DevOps, or technical leadership, who want to ship AI features in the job they already have. You need basic Python and a working knowledge of APIs; no prior ML or AI experience is required. Each sprint ends with something deployed to production, such as a Claude chatbot, a RAG system or a tool-calling agent.`,
+  },
+];
 
 export const CTA_MICRO_TRUST = {
   freeDemo: "Live demo · No signup · See the curriculum before you pay",

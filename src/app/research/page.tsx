@@ -4,6 +4,7 @@ import { ResearchPageClient } from "@/components/research/research-page-client";
 
 export const metadata: Metadata = {
   title: "Research — 12-Week RoadMap & 5 AI Roles · IntelliForge AI",
+  alternates: { canonical: "/research" },
   description:
     "IF-RES-2026-012 curriculum guide and IF-RES-2026-013 role-mapping research. Week-by-week deliverables, portfolio projects, and India salary data for five AI engineering roles.",
   openGraph: {

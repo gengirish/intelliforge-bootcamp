@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { SentenceSignup } from "@/components/home/sentence-signup";
 import { SiteFooter } from "@/components/home/site-footer";
@@ -5,6 +6,7 @@ import { TestimonialCard } from "@/components/testimonials/TestimonialCard";
 import {
   COHORT_2,
   COHORT_2_SPRINTS,
+  FACT_FAQ_ITEMS,
   FAQ_ITEMS,
   FOUNDER,
   FREE_LIVE_DEMO_URL,
@@ -12,6 +14,12 @@ import {
   SPRINT_CONFIG,
 } from "@/lib/constants";
 import { getApprovedTestimonials } from "@/lib/testimonials-server";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { bootcampCourse, faqPage, graph } from "@/lib/structured-data";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 /** Approved testimonials come from the database; admin actions also revalidate on change. */
 export const revalidate = 300;
@@ -29,11 +37,13 @@ const sectionHeading = "text-sm font-medium uppercase tracking-[0.18em] text-mut
 
 export default async function Home() {
   const testimonials = await getApprovedTestimonials({ featuredFirst: true, limit: 3 });
-  const faqs = FAQ_ITEMS.filter((f) => FAQ_SHOWN.includes(f.question));
+  // Facts first: they answer what people search for before they ask about fit.
+  const faqs = [...FACT_FAQ_ITEMS, ...FAQ_ITEMS.filter((f) => FAQ_SHOWN.includes(f.question))];
   const open = SPRINT_CONFIG.enrollmentOpen;
 
   return (
     <>
+      <JsonLd data={graph(bootcampCourse(), faqPage(faqs, "/"))} />
       <header className={`${container} flex items-center justify-between pt-6`}>
         <Link href="/" className="text-sm font-semibold tracking-tight">
           IntelliForge AI Bootcamp

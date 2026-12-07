@@ -11,6 +11,7 @@ import {
 
 export const metadata: Metadata = {
   title: "Employer sponsorship · IntelliForge AI Bootcamp",
+  alternates: { canonical: "/sponsor" },
   description: `A one-page summary of ${COHORT_2.name} of the IntelliForge AI Bootcamp for managers and L&D teams: what it covers, what your engineer ships, and what it costs.`,
 };
 
@@ -102,8 +103,9 @@ export default function SponsorPage() {
             once you&apos;ve seen what it produces.
           </li>
           <li>
-            Enrolment opens on {COHORT_2.launchWeekend}. Your engineer joins the waitlist now to
-            hear first.
+            {SPRINT_CONFIG.enrollmentOpen
+              ? "Enrolment is open now: your engineer can buy Sprint 1 at checkout."
+              : `Enrolment opens on ${COHORT_2.launchWeekend}. Your engineer joins the waitlist now to hear first.`}
           </li>
           <li>
             If your company needs to pay another way than online checkout, or wants to sponsor

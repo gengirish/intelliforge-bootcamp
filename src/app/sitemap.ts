@@ -10,6 +10,8 @@ const ROUTES: { path: string; priority: number; changeFrequency: MetadataRoute.S
   { path: "/sprint", priority: 0.9, changeFrequency: "weekly" },
   { path: "/waitlist", priority: 0.9, changeFrequency: "weekly" },
   { path: "/sprint/all", priority: 0.8, changeFrequency: "weekly" },
+  { path: "/testimonials", priority: 0.7, changeFrequency: "weekly" },
+  { path: "/sponsor", priority: 0.5, changeFrequency: "monthly" },
   { path: "/research", priority: 0.6, changeFrequency: "monthly" },
   { path: "/claude", priority: 0.8, changeFrequency: "weekly" },
   { path: "/claude/quiz", priority: 0.8, changeFrequency: "weekly" },

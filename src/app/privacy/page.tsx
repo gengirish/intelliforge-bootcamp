@@ -4,6 +4,7 @@ import { SITE_CONFIG } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "Privacy Policy — IntelliForge AI Bootcamp",
+  alternates: { canonical: "/privacy" },
   description: "How IntelliForge collects, uses, and protects your personal data.",
 };
 

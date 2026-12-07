@@ -12,7 +12,8 @@ const SOCIAL_PROOF_LIMIT = 3;
 
 export const metadata: Metadata = {
   title: "Join the Cohort 2 Waitlist · IntelliForge AI",
-  description: `${COHORT_2.name} of the IntelliForge AI Bootcamp opens ${COHORT_2.launchWeekend}. First class ${COHORT_2.firstClass}.`,
+  alternates: { canonical: "/waitlist" },
+  description: `${COHORT_2.name} of the IntelliForge AI Bootcamp ${SPRINT_CONFIG.enrollmentOpen ? "is open for enrolment" : `opens ${COHORT_2.launchWeekend}`}. First class ${COHORT_2.firstClass}.`,
 };
 
 export default async function WaitlistPage() {
@@ -22,7 +23,7 @@ export default async function WaitlistPage() {
   });
 
   const facts = [
-    `Opens ${COHORT_2.launchWeekendShort}`,
+    SPRINT_CONFIG.enrollmentOpen ? "Enrolment open" : `Opens ${COHORT_2.launchWeekendShort}`,
     `Starts ${COHORT_2.firstClassShort}`,
     `${SPRINT_CONFIG.priceDisplay} per sprint`,
     "Free to join",

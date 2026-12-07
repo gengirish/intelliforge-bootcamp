@@ -275,6 +275,8 @@ export async function sendWaitlistConfirmation(data: {
   email: string;
   cohortName: string;
   launchWeekend: string;
+  /** True once checkout is open: the dates line says so instead of naming the launch weekend. */
+  enrollmentOpen?: boolean;
   firstClass: string;
   prepCourseName: string;
   prepCourseUrl: string;
@@ -296,7 +298,7 @@ export async function sendWaitlistConfirmation(data: {
     }">${label}</a>`;
 
   const cohort = escapeHtml(data.cohortName);
-  const dates = `Enrolment opens on <strong>${escapeHtml(data.launchWeekend)}</strong>, and the first class is on <strong>${escapeHtml(data.firstClass)}</strong>.`;
+  const dates = `${data.enrollmentOpen ? "Enrolment is <strong>open now</strong>" : `Enrolment opens on <strong>${escapeHtml(data.launchWeekend)}</strong>`}, and the first class is on <strong>${escapeHtml(data.firstClass)}</strong>.`;
   const setupStep = (heading: string) => `
         <h3 style="color: #E2E8F0; margin-bottom: 4px;">${heading}</h3>
         <p style="margin-top: 0;">Work through the free <strong>${escapeHtml(data.prepCourseName)}</strong> before the cohort starts, so you can build from the first class instead of installing tools.</p>
