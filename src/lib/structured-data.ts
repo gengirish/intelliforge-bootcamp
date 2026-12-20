@@ -32,7 +32,7 @@ export const IDS = {
 
 const PRICE = (SPRINT_PRICE_IN_PAISE / 100).toFixed(2);
 
-/** "2027-01-09T02:00:00.000Z" -> "2027-01-09" (IST date of a 7:30 AM class). */
+/** "2027-02-06T02:00:00.000Z" -> "2027-02-06" (IST date of a 7:30 AM class). */
 const isoDate = (iso: string) => iso.slice(0, 10);
 
 const ref = (id: string) => ({ "@id": id });

@@ -5,14 +5,14 @@ test.describe("Cohort 2 waitlist", () => {
     page,
   }) => {
     await page.goto("/");
-    await expect(page.getByText(/Cohort 2 opens 5–6 Dec · first class 9 Jan 2027/)).toBeVisible();
+    await expect(page.getByText(/Cohort 2 opens 5–6 Dec · first class 6 Feb 2027/)).toBeVisible();
     await expect(page.getByRole("form", { name: "Join the Cohort 2 waitlist" })).toBeVisible();
   });
 
   test("sprint page announces Cohort 2 dates", async ({ page }) => {
     await page.goto("/sprint");
     await expect(
-      page.getByText(/Cohort 2 opens 5–6 Dec, first class 9 Jan 2027/)
+      page.getByText(/Cohort 2 opens 5–6 Dec, first class 6 Feb 2027/)
     ).toBeVisible();
     await expect(
       page.getByRole("link", { name: "Join the waitlist →" })

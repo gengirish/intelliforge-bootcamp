@@ -135,8 +135,8 @@ test.describe("All sprints page", () => {
   }) => {
     await page.goto("/sprint/all");
     await expect(page.getByRole("heading", { level: 2 })).toHaveCount(6);
-    await expect(page.getByText(/Sprint 1 · 9–17 Jan 2027/)).toBeVisible();
-    await expect(page.getByText(/Sprint 6 · 20–28 Mar 2027/)).toBeVisible();
+    await expect(page.getByText(/Sprint 1 · 6–14 Feb 2027/)).toBeVisible();
+    await expect(page.getByText(/Sprint 6 · 17–25 Apr 2027/)).toBeVisible();
     await expect(page.getByText(/₹4,999 per sprint/)).toBeVisible();
     test.skip(ENROLLMENT_OPEN, "enrolment is open");
     await expect(page.getByRole("button", { name: /Enroll/ })).toHaveCount(0);
@@ -151,7 +151,7 @@ test.describe("Sprint Success Page", () => {
     await page.goto("/sprint/success?sprint=ai-sprint-c2-s3");
     await expect(page.getByText(/Sprint 3 of 6 is reserved/)).toBeVisible();
     await expect(
-      page.getByText(/Session 1 is Saturday, 06\/02\/2027/)
+      page.getByText(/Session 1 is Saturday, 06\/03\/2027/)
     ).toBeVisible();
   });
 
@@ -164,7 +164,7 @@ test.describe("Sprint Success Page", () => {
     ).toBeVisible();
     await expect(page.getByText("What happens next")).toBeVisible();
     await expect(
-      page.getByText(/Session 1 is Saturday, 09\/01\/2027/)
+      page.getByText(/Session 1 is Saturday, 06\/02\/2027/)
     ).toBeVisible();
     await expect(
       page.getByText(/7:30–10 AM IST/)
