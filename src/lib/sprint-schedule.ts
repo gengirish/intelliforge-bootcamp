@@ -27,7 +27,7 @@ export const SPRINT_TIME_ZONES: readonly SprintTimeZoneOption[] = [
 ] as const;
 
 /** First live session of Cohort 2: Saturday 7:30 AM IST */
-export const DEFAULT_SPRINT_START_ISO = "2027-01-09T02:00:00.000Z";
+export const DEFAULT_SPRINT_START_ISO = "2027-02-06T02:00:00.000Z";
 
 export function resolveSprintStartIso(startDate?: string): string {
   return startDate?.trim() ? startDate : DEFAULT_SPRINT_START_ISO;
