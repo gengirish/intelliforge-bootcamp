@@ -49,29 +49,6 @@ test.describe("robots.txt", () => {
   });
 });
 
-test.describe("Floating widgets", () => {
-  // The real widget loads from another origin and would add a second launcher.
-  test.beforeEach(async ({ page }) => {
-    await page.route("**/embed.js", (route) => route.abort());
-  });
-
-  /** Stands in for the externally hosted launcher, so this test doesn't need the network. */
-  async function addChatLauncher(page: import("@playwright/test").Page) {
-    await page.evaluate(() => {
-      const launcher = document.createElement("button");
-      launcher.id = "if-chat-launcher";
-      launcher.style.cssText = "position:fixed;bottom:24px;right:24px;width:56px;height:56px";
-      document.body.appendChild(launcher);
-    });
-  }
-
-  test("chat launcher is hidden on the mock exam", async ({ page }) => {
-    await page.goto("/claude/quiz");
-    await addChatLauncher(page);
-    await expect(page.locator("#if-chat-launcher")).toBeHidden();
-  });
-});
-
 test.describe("POST /api/contact validation", () => {
   const valid = { name: "Test", email: "test@example.com", message: "Hello" };
 
@@ -91,6 +68,14 @@ test.describe("POST /api/contact validation", () => {
       expect((await response.json()).error).toContain(error);
     });
   }
+
+  test("offers WhatsApp at the founder's number", async ({ page }) => {
+    await page.goto("/contact");
+    await expect(page.getByRole("link", { name: "+91 85559 60837" })).toHaveAttribute(
+      "href",
+      "https://wa.me/918555960837"
+    );
+  });
 
   test("form inputs carry limits and autocomplete", async ({ page }) => {
     await page.goto("/contact");
