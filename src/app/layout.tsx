@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Script from "next/script";
 import { Geist } from "next/font/google";
 import "./globals.css";
 import { LeadAttribution } from "@/components/lead-attribution";
@@ -77,11 +76,6 @@ export default function RootLayout({
         <JsonLd data={graph(organization(), website(), founder())} />
         {children}
         <LeadAttribution />
-        <Script
-          src="https://masterclass-first-agent.vercel.app/embed.js"
-          strategy="afterInteractive"
-          data-position="bottom-right"
-        />
       </body>
     </html>
   );

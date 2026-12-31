@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LmsPeek } from "@/components/home/lms-peek";
 import { SentenceSignup } from "@/components/home/sentence-signup";
 import { SiteFooter } from "@/components/home/site-footer";
 import { TestimonialCard } from "@/components/testimonials/TestimonialCard";
@@ -11,6 +12,7 @@ import {
   FOUNDER,
   FREE_LIVE_DEMO_URL,
   HOME,
+  LMS_PEEK,
   SPRINT_CONFIG,
 } from "@/lib/constants";
 import { getApprovedTestimonials } from "@/lib/testimonials-server";
@@ -125,6 +127,17 @@ export default async function Home() {
               See all six sprints
             </Link>
           </p>
+        </section>
+
+        <section
+          id="platform"
+          aria-labelledby="platform-heading"
+          className={`${container} border-t border-border py-24`}
+        >
+          <h2 id="platform-heading" className={sectionHeading}>
+            {LMS_PEEK.heading}
+          </h2>
+          <LmsPeek />
         </section>
 
         {testimonials.length > 0 && (

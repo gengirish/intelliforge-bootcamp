@@ -113,9 +113,3 @@ button {
 .ccarf-test-mode [data-ccarf-answer] {
   display: none;
 }
-
-/* Pages where the launcher would sit on a primary control. */
-body:has([data-hide-chat]) #if-chat-launcher,
-body:has([data-hide-chat]) #if-chat-panel {
-  display: none !important;
-}

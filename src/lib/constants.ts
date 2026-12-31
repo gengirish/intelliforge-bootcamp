@@ -773,3 +773,49 @@ export const HOME = {
   shipsHeading: "Twelve weekends. Six things you ship.",
   demoLine: "Not sure yet? Sit in on a free demo class",
 } as const;
+
+/**
+ * Homepage look inside the LMS course every sprint unlocks. Lesson titles and
+ * lengths are copied from the public outline at LMS_UPSKILL_ROADMAP_URL, so
+ * re-check them there when the course changes. The LMS numbers its modules by
+ * week and those weeks don't line up with the sprints, so the numbers are left
+ * off, as are course-wide lesson counts, which grow with every recording.
+ */
+export const LMS_PEEK = {
+  heading: "Where it runs",
+  title: "Everything outside class lives in one course.",
+  body: "Classes are live on Zoom. The reading, the build briefs and the recordings are on our learning platform, and any sprint unlocks the whole course. Here are three modules from it.",
+  modules: [
+    {
+      title: "AI & LLM Foundations",
+      lessons: [
+        { kind: "Read", title: "Core Topics: How LLMs Actually Work", minutes: 25 },
+        { kind: "Build", title: "CLI Chatbot with 3 Prompt Patterns", minutes: 60 },
+        { kind: "Watch", title: "AI/ML Fundamentals", minutes: 110 },
+        { kind: "Watch", title: "Prompting Techniques - 01", minutes: 60 },
+        { kind: "Watch", title: "Claude and Multi Turn AI ChatBot", minutes: 124 },
+      ],
+    },
+    {
+      title: "RAG Systems Architecture",
+      lessons: [
+        { kind: "Read", title: "Core Topics: Production RAG Pipelines", minutes: 30 },
+        { kind: "Build", title: "Research-to-Deck Generator", minutes: 180 },
+        { kind: "Watch", title: "RAG Architecture 01", minutes: 192 },
+        { kind: "Watch", title: "RAG Architecture 02", minutes: 193 },
+        { kind: "Watch", title: "RAG System Fine Tuning and Techniques", minutes: 195 },
+      ],
+    },
+    {
+      title: "AI Agent Design Patterns",
+      lessons: [
+        { kind: "Read", title: "Core Topics: From LLM Calls to Autonomous Agents", minutes: 30 },
+        { kind: "Build", title: "Compliance Sentinel Agent", minutes: 240 },
+        { kind: "Watch", title: "Let's Build AI Agents", minutes: 185 },
+        { kind: "Watch", title: "Deploy AI Agents", minutes: 184 },
+        { kind: "Watch", title: "Evolve with AI Agents", minutes: 190 },
+      ],
+    },
+  ],
+  linkLabel: "See the full course outline",
+} as const;

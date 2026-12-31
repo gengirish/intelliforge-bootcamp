@@ -121,6 +121,21 @@ test.describe("Landing Page", () => {
     );
   });
 
+  test("platform section previews real modules and links to the LMS course", async ({ page }) => {
+    const section = page.locator("#platform");
+    await expect(section.getByRole("heading", { name: "Where it runs" })).toBeVisible();
+    await expect(section.getByText("CLI Chatbot with 3 Prompt Patterns")).toBeVisible();
+    await expect(section.getByText("RAG Architecture 01")).toBeHidden();
+    await section.getByText("RAG Systems Architecture").click();
+    await expect(section.getByText("RAG Architecture 01")).toBeVisible();
+    const link = section.getByRole("link", { name: "See the full course outline" });
+    await expect(link).toHaveAttribute(
+      "href",
+      "https://learning.intelliforge.tech/courses/ai-upskill-12-week-roadmap"
+    );
+    await expect(link).toHaveAttribute("target", "_blank");
+  });
+
   test("founder is named", async ({ page }) => {
     await expect(page.getByText(/Girish Hiremath, founder & principal engineer/)).toBeVisible();
   });
